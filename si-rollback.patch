@@ -1,0 +1,235 @@
+diff --git a/.gitignore b/.gitignore
+index c9d575d..1111111 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -36,3 +36,5 @@ yarn-error.*
+ *.tsbuildinfo
+ 
+ app-example
++
++.env
+diff --git a/android/.gitignore b/android/.gitignore
+deleted file mode 100644
+index 8a6be07..0000000
+--- a/android/.gitignore
++++ /dev/null
+@@ -1,16 +0,0 @@
+- .DS_Store
+-# Android/IntelliJ
+-#
+-build/
+-.idea
+-.gradle
+-local.properties
+-*.iml
+-*.hprof
+-.cxx/
+-# Bundle artifacts
+-*.jsbundle
+diff --git a/android/app/build.gradle b/android/app/build.gradle
+deleted file mode 100644
+index d69962d..0000000
+--- a/android/app/build.gradle
++++ /dev/null
+@@ -1,177 +0,0 @@
+-<content removed>
+diff --git a/android/app/proguard-rules.pro b/android/app/proguard-rules.pro
+deleted file mode 100644
+index 551eb41..0000000
+--- a/android/app/proguard-rules.pro
++++ /dev/null
+@@ -1,14 +0,0 @@
+-<content removed>
+diff --git a/android/app/src/debug/AndroidManifest.xml b/android/app/src/debug/AndroidManifest.xml
+deleted file mode 100644
+index 3ec2507..0000000
+--- a/android/app/src/debug/AndroidManifest.xml
++++ /dev/null
+@@ -1,7 +0,0 @@
+-<content removed>
+diff --git a/android/app/src/main/AndroidManifest.xml b/android/app/src/main/AndroidManifest.xml
+deleted file mode 100644
+index 83f8930..0000000
+--- a/android/app/src/main/AndroidManifest.xml
++++ /dev/null
+@@ -1,31 +0,0 @@
+-<content removed>
+diff --git a/android/app/src/main/java/com/anonymous/OtterlyFit_App/MainActivity.kt b/android/app/src/main/java/com/anonymous/OtterlyFit_App/MainActivity.kt
+deleted file mode 100644
+index 6664f47..0000000
+--- a/android/app/src/main/java/com/anonymous/OtterlyFit_App/MainActivity.kt
++++ /dev/null
+@@ -1,65 +0,0 @@
+-<content removed>
+diff --git a/android/app/src/main/java/com/anonymous/OtterlyFit_App/MainApplication.kt b/android/app/src/main/java/com/anonymous/OtterlyFit_App/MainApplication.kt
+deleted file mode 100644
+index c07afe1..0000000
+--- a/android/app/src/main/java/com/anonymous/OtterlyFit_App/MainApplication.kt
++++ /dev/null
+@@ -1,57 +0,0 @@
+-<content removed>
+diff --git a/android/app/src/main/res/drawable/ic_launcher_background.xml b/android/app/src/main/res/drawable/ic_launcher_background.xml
+deleted file mode 100644
+index 883b2a0..0000000
+--- a/android/app/src/main/res/drawable/ic_launcher_background.xml
++++ /dev/null
+@@ -1,6 +0,0 @@
+-<content removed>
+diff --git a/android/app/src/main/res/drawable/rn_edit_text_material.xml b/android/app/src/main/res/drawable/rn_edit_text_material.xml
+deleted file mode 100644
+index 5c25e72..0000000
+--- a/android/app/src/main/res/drawable/rn_edit_text_material.xml
++++ /dev/null
+@@ -1,37 +0,0 @@
+-<content removed>
+diff --git a/android/app/src/main/res/values-night/colors.xml b/android/app/src/main/res/values-night/colors.xml
+deleted file mode 100644
+index 3c05de5..0000000
+--- a/android/app/src/main/res/values-night/colors.xml
++++ /dev/null
+@@ -1 +0,0 @@
+-<resources/>
+diff --git a/android/app/src/main/res/values/colors.xml b/android/app/src/main/res/values/colors.xml
+deleted file mode 100644
+index a890727..0000000
+--- a/android/app/src/main/res/values/colors.xml
++++ /dev/null
+@@ -1,5 +0,0 @@
+-<content removed>
+diff --git a/android/app/src/main/res/values/strings.xml b/android/app/src/main/res/values/strings.xml
+deleted file mode 100644
+index a86bfe1..0000000
+--- a/android/app/src/main/res/values/strings.xml
++++ /dev/null
+@@ -1,3 +0,0 @@
+-<content removed>
+diff --git a/android/app/src/main/res/values/styles.xml b/android/app/src/main/res/values/styles.xml
+deleted file mode 100644
+index 819335c..0000000
+--- a/android/app/src/main/res/values/styles.xml
++++ /dev/null
+@@ -1,13 +0,0 @@
+-<content removed>
+diff --git a/android/build.gradle b/android/build.gradle
+deleted file mode 100644
+index fa7b11e..0000000
+--- a/android/build.gradle
++++ /dev/null
+@@ -1,37 +0,0 @@
+-<content removed>
+diff --git a/android/gradle.properties b/android/gradle.properties
+deleted file mode 100644
+index 9f8da22..0000000
+--- a/android/gradle.properties
++++ /dev/null
+@@ -1,59 +0,0 @@
+-<content removed>
+diff --git a/android/gradle/wrapper/gradle-wrapper.properties b/android/gradle/wrapper/gradle-wrapper.properties
+deleted file mode 100644
+index 37f853b..0000000
+--- a/android/gradle/wrapper/gradle-wrapper.properties
++++ /dev/null
+@@ -1,7 +0,0 @@
+-<content removed>
+diff --git a/android/gradlew b/android/gradlew
+deleted file mode 100755
+index f3b75f3..0000000
+--- a/android/gradlew
++++ /dev/null
+@@ -1,251 +0,0 @@
+-<content removed>
+diff --git a/android/gradlew.bat b/android/gradlew.bat
+deleted file mode 100644
+index 9d21a21..0000000
+--- a/android/gradlew.bat
++++ /dev/null
+@@ -1,94 +0,0 @@
+-<content removed>
+diff --git a/android/settings.gradle b/android/settings.gradle
+deleted file mode 100644
+index 6c5099a..0000000
+--- a/android/settings.gradle
++++ /dev/null
+@@ -1,39 +0,0 @@
+-<content removed>
+diff --git a/app.json b/app.json
+index 4502a91..d1ae8a6 100644
+--- a/app.json
++++ b/app.json
+@@ -1,40 +1,18 @@
+-{
+-  "expo": {
+-    "scheme": "acme",
+-    "userInterfaceStyle": "automatic",
+-    "orientation": "default",
+-    "web": {
+-      "output": "static"
+-    },
+-    "plugins": [
+-      [
+-        "expo-router",
+-        {
+-          "origin": "https://n"
+-        }
+-      ],
+-      "expo-web-browser"
+-    ],
+-    "ios": {
+-      "infoPlist": {
+-        "NSHealthShareUsageDescription": "Necesitamos leer tus datos de pasos para mostrar tu actividad física en la aplicación.",
+-        "NSHealthUpdateUsageDescription": "Necesitamos acceso para registrar tus datos de actividad física.",
+-        "ITSAppUsesNonExemptEncryption": false
+-      },
+-      "bundleIdentifier": "com.otterlyfit.app"
+-    },
+-    "name": "OtterlyFit_App",
+-    "slug": "OtterlyFit_App",
+-    "android": {
+-      "package": "com.anonymous.OtterlyFit_App"
+-    },
+-    "extra": {
+-      "router": {
+-        "origin": "https://n"
+-      },
+-      "eas": {
+-        "projectId": "1a69b3cb-1a94-4c7c-9254-4b64ea5b2b00"
+-      }
+-    }
+-  }
+-}
++{
++  "scheme": "acme",
++  "userInterfaceStyle": "automatic",
++  "orientation": "default",
++  "web": {
++    "output": "static"
++  },
++  "plugins": [
++    [
++      "expo-router",
++      {
++        "origin": "https://n"
++      }
++    ]
++  ],
++  "name": "OtterlyFit_App",
++  "slug": "OtterlyFit_App"
++}
+diff --git a/babel.config.js b/babel.config.js
+index 3935737..f3c649b 100644
+--- a/babel.config.js
++++ b/babel.config.js
+@@ -5,6 +5,5 @@ module.exports = function (api) {
+       ["babel-preset-expo", { jsxImportSource: "nativewind" }],
+       "nativewind/babel",
+     ],
+-    plugins: ["module:react-native-dotenv"],
+   };
+ };
+diff --git a/eas.json b/eas.json
+deleted file mode 100644
+index 4993517..0000000
+--- a/eas.json
++++ /dev/null
+@@ -1,21 +0,0 @@
+-<content removed>

@@ -1,7 +1,14 @@
-import { TextInput, Pressable } from 'react-native'
+import { TextInput, Pressable, TextInputProps } from 'react-native'
 import { useRef } from 'react'
 
-export default function InputButton({ children, placeholder, secure }: { children?: React.ReactNode, placeholder: string, secure: boolean }) {
+// Extend props to include standard TextInput props like value and onChangeText
+interface InputButtonProps extends TextInputProps {
+  children?: React.ReactNode;
+  placeholder: string;
+  secure?: boolean;
+}
+
+export default function InputButton({ children, placeholder, secure, value, onChangeText, ...rest }: InputButtonProps) {
   const inputRef = useRef<TextInput>(null);
 
   return (
@@ -16,6 +23,9 @@ export default function InputButton({ children, placeholder, secure }: { childre
         className='flex-1 text-white ml-4'
         placeholder={placeholder}
         placeholderTextColor='#888'
+        value={value}
+        onChangeText={onChangeText}
+        {...rest} // Pass other text input props
       />
     </Pressable>
   )

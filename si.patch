@@ -1,0 +1,1575 @@
+diff --git a/.gitignore b/.gitignore
+index c9d575d..4b144f5 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -36,3 +36,5 @@ yarn-error.*
+ *.tsbuildinfo
+ 
+ app-example
++
++.env
+diff --git a/android/.gitignore b/android/.gitignore
+new file mode 100644
+index 0000000..8a6be07
+--- /dev/null
++++ b/android/.gitignore
+@@ -0,0 +1,16 @@
++ .DS_Store
++# Android/IntelliJ
++#
++build/
++.idea
++.gradle
++local.properties
++*.iml
++*.hprof
++.cxx/
++# Bundle artifacts
++*.jsbundle
+diff --git a/android/app/build.gradle b/android/app/build.gradle
+new file mode 100644
+index 0000000..d69962d
+--- /dev/null
++++ b/android/app/build.gradle
+@@ -0,0 +1,177 @@
++apply plugin: "com.android.application"
++apply plugin: "org.jetbrains.kotlin.android"
++apply plugin: "com.facebook.react"
++
++def projectRoot = rootDir.getAbsoluteFile().getParentFile().getAbsolutePath()
++
++/**
++ * This is the configuration block to customize your React Native Android app.
++ * By default you don't need to apply any configuration, just uncomment the lines you need.
++ */
++react {
++    entryFile = file(["node", "-e", "require('expo/scripts/resolveAppEntry')", projectRoot, "android", "absolute"].execute(null, rootDir).text.trim())
++    reactNativeDir = new File(["node", "--print", "require.resolve('react-native/package.json')"].execute(null, rootDir).text.trim()).getParentFile().getAbsoluteFile()
++    hermesCommand = new File(["node", "--print", "require.resolve('react-native/package.json')"].execute(null, rootDir).text.trim()).getParentFile().getAbsolutePath() + "/sdks/hermesc/%OS-BIN%/hermesc"
++    codegenDir = new File(["node", "--print", "require.resolve('@react-native/codegen/package.json', { paths: [require.resolve('react-native/package.json')] })"].execute(null, rootDir).text.trim()).getParentFile().getAbsoluteFile()
++
++    enableBundleCompression = (findProperty('android.enableBundleCompression') ?: false).toBoolean()
++    // Use Expo CLI to bundle the app, this ensures the Metro config
++    // works correctly with Expo projects.
++    cliFile = new File(["node", "--print", "require.resolve('@expo/cli', { paths: [require.resolve('expo/package.json')] })"].execute(null, rootDir).text.trim())
++    bundleCommand = "export:embed"
++
++    /* Folders */
++     //   The root of your project, i.e. where "package.json" lives. Default is '../..'
++    // root = file("../../")
++    //   The folder where the react-native NPM package is. Default is ../../node_modules/react-native
++    // reactNativeDir = file("../../node_modules/react-native")
++    //   The folder where the react-native Codegen package is. Default is ../../node_modules/@react-native/codegen
++    // codegenDir = file("../../node_modules/@react-native/codegen")
++
++    /* Variants */
++    //   The list of variants to that are debuggable. For those we're going to
++    //   skip the bundling of the JS bundle and the assets. By default is just 'debug'.
++    //   If you add flavors like lite, prod, etc. you'll have to list your debuggableVariants.
++    // debuggableVariants = ["liteDebug", "prodDebug"]
++
++    /* Bundling */
++    //   A list containing the node command and its flags. Default is just 'node'.
++    // nodeExecutableAndArgs = ["node"]
++
++    //
++    //   The path to the CLI configuration file. Default is empty.
++    // bundleConfig = file(../rn-cli.config.js)
++    //
++    //   The name of the generated asset file containing your JS bundle
++    // bundleAssetName = "MyApplication.android.bundle"
++    //
++    //   The entry file for bundle generation. Default is 'index.android.js' or 'index.js'
++    // entryFile = file("../js/MyApplication.android.js")
++    //
++    //   A list of extra flags to pass to the 'bundle' commands.
++    //   See https://github.com/react-native-community/cli/blob/main/docs/commands.md#bundle
++    // extraPackagerArgs = []
++
++    /* Hermes Commands */
++    //   The hermes compiler command to run. By default it is 'hermesc'
++    // hermesCommand = "$rootDir/my-custom-hermesc/bin/hermesc"
++    //
++    //   The list of flags to pass to the Hermes compiler. By default is "-O", "-output-source-map"
++    // hermesFlags = ["-O", "-output-source-map"]
++
++    /* Autolinking */
++    autolinkLibrariesWithApp()
++}
++
++/**
++ * Set this to true to Run Proguard on Release builds to minify the Java bytecode.
++ */
++def enableProguardInReleaseBuilds = (findProperty('android.enableProguardInReleaseBuilds') ?: false).toBoolean()
++
++/**
++ * The preferred build flavor of JavaScriptCore (JSC)
++ *
++ * For example, to use the international variant, you can use:
++ * def jscFlavor = 'org.webkit:android-jsc-intl:+'
++ *
++ * The international variant includes ICU i18n library and necessary data
++ * allowing to use e.g. Date.toLocaleString and String.localeCompare that
++ * give correct results when using with locales other than en-US. Note that
++ * this variant is about 6MiB larger per architecture than default.
++ */
++def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
++
++android {
++    ndkVersion rootProject.ext.ndkVersion
++
++    buildToolsVersion rootProject.ext.buildToolsVersion
++    compileSdk rootProject.ext.compileSdkVersion
++
++    namespace 'com.anonymous.OtterlyFit_App'
++    defaultConfig {
++        applicationId 'com.anonymous.OtterlyFit_App'
++        minSdkVersion rootProject.ext.minSdkVersion
++        targetSdkVersion rootProject.ext.targetSdkVersion
++        versionCode 1
++        versionName "1.0.0"
++    }
++    signingConfigs {
++        debug {
++            storeFile file('debug.keystore')
++            storePassword 'android'
++            keyAlias 'androiddebugkey'
++            keyPassword 'android'
++        }
++    }
++    buildTypes {
++        debug {
++            signingConfig signingConfigs.debug
++        }
++        release {
++            // Caution! In production, you need to generate your own keystore file.
++            // see https://reactnative.dev/docs/signed-apk-android.
++            signingConfig signingConfigs.debug
++            shrinkResources (findProperty('android.enableShrinkResourcesInReleaseBuilds')?.toBoolean() ?: false)
++            minifyEnabled enableProguardInReleaseBuilds
++            proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
++            crunchPngs (findProperty('android.enablePngCrunchInReleaseBuilds')?.toBoolean() ?: true)
++        }
++    }
++    packagingOptions {
++        jniLibs {
++            useLegacyPackaging (findProperty('expo.useLegacyPackaging')?.toBoolean() ?: false)
++        }
++    }
++    androidResources {
++        ignoreAssetsPattern '!.svn:!.git:!.ds_store:!.scc:!CVS:!thumbs.db:!picasa.ini:!~'
++    }
++}
++
++// Apply static values from gradle.properties to the android.packagingOptions
++// Accepts values in comma delimited lists, example:
++// android.packagingOptions.pickFirsts=/LICENSE,/picasa.ini
++["pickFirsts", "excludes", "merges", "doNotStrip"].each { prop ->
++    // Split option: 'foo,bar' -> ['foo', 'bar']
++    def options = (findProperty("android.packagingOptions.$prop") ?: "").split(",");
++    // Trim all elements in place.
++    for (i in 0..<options.size()) options[i] = options[i].trim();
++    // [] - "" is essentially [""].filter(Boolean) removing all empty strings.
++    options -= ""
++
++    if (options.length > 0) {
++        println "android.packagingOptions.$prop += $options ($options.length)"
++        // Ex: android.packagingOptions.pickFirsts += '/SCCS/'
++        options.each {
++            android.packagingOptions[prop] += it
++        }
++    }
++}
++
++dependencies {
++    // The version of react-native is set by the React Native Gradle Plugin
++    implementation("com.facebook.react:react-android")
++
++    def isGifEnabled = (findProperty('expo.gif.enabled') ?: "") == "true";
++    def isWebpEnabled = (findProperty('expo.webp.enabled') ?: "") == "true";
++    def isWebpAnimatedEnabled = (findProperty('expo.webp.animated') ?: "") == "true";
++
++    if (isGifEnabled) {
++        // For animated gif support
++        implementation("com.facebook.fresco:animated-gif:${expoLibs.versions.fresco.get()}")
++    }
++
++    if (isWebpEnabled) {
++        // For webp support
++        implementation("com.facebook.fresco:webpsupport:${expoLibs.versions.fresco.get()}")
++        if (isWebpAnimatedEnabled) {
++            // Animated webp support
++            implementation("com.facebook.fresco:animated-webp:${expoLibs.versions.fresco.get()}")
++        }
++    }
++
++    if (hermesEnabled.toBoolean()) {
++        implementation("com.facebook.react:hermes-android")
++    } else {
++        implementation jscFlavor
++    }
++}
+diff --git a/android/app/proguard-rules.pro b/android/app/proguard-rules.pro
+new file mode 100644
+index 0000000..551eb41
+--- /dev/null
++++ b/android/app/proguard-rules.pro
+@@ -0,0 +1,14 @@
++# Add project specific ProGuard rules here.
++# By default, the flags in this file are appended to flags specified
++# in /usr/local/Cellar/android-sdk/24.3.3/tools/proguard/proguard-android.txt
++# You can edit the include path and order by changing the proguardFiles
++# directive in build.gradle.
++#
++# For more details, see
++#   http://developer.android.com/guide/developing/tools/proguard.html
++
++# react-native-reanimated
++-keep class com.swmansion.reanimated.** { *; }
++-keep class com.facebook.react.turbomodule.** { *; }
++
++# Add any project specific keep options here:
+diff --git a/android/app/src/debug/AndroidManifest.xml b/android/app/src/debug/AndroidManifest.xml
+new file mode 100644
+index 0000000..3ec2507
+--- /dev/null
++++ b/android/app/src/debug/AndroidManifest.xml
+@@ -0,0 +1,7 @@
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:tools="http://schemas.android.com/tools">
++
++    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
++
++    <application android:usesCleartextTraffic="true" tools:targetApi="28" tools:ignore="GoogleAppIndexingWarning" tools:replace="android:usesCleartextTraffic" />
++</manifest>
+diff --git a/android/app/src/main/AndroidManifest.xml b/android/app/src/main/AndroidManifest.xml
+new file mode 100644
+index 0000000..83f8930
+--- /dev/null
++++ b/android/app/src/main/AndroidManifest.xml
+@@ -0,0 +1,31 @@
++<manifest xmlns:android="http://schemas.android.com/apk/res/android">
++  <uses-permission android:name="android.permission.INTERNET"/>
++  <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
++  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
++  <uses-permission android:name="android.permission.VIBRATE"/>
++  <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
++  <queries>
++    <intent>
++      <action android:name="android.intent.action.VIEW"/>
++      <category android:name="android.intent.category.BROWSABLE"/>
++      <data android:scheme="https"/>
++    </intent>
++  </queries>
++  <application android:name=".MainApplication" android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:allowBackup="true" android:theme="@style/AppTheme" android:supportsRtl="true">
++    <meta-data android:name="expo.modules.updates.ENABLED" android:value="false"/>
++    <meta-data android:name="expo.modules.updates.EXPO_UPDATES_CHECK_ON_LAUNCH" android:value="ALWAYS"/>
++    <meta-data android:name="expo.modules.updates.EXPO_UPDATES_LAUNCH_WAIT_MS" android:value="0"/>
++    <activity android:name=".MainActivity" android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|uiMode" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize" android:theme="@style/Theme.App.SplashScreen" android:exported="true" android:screenOrientation="unspecified">
++      <intent-filter>
++        <action android:name="android.intent.action.MAIN"/>
++        <category android:name="android.intent.category.LAUNCHER"/>
++      </intent-filter>
++      <intent-filter>
++        <action android:name="android.intent.action.VIEW"/>
++        <category android:name="android.intent.category.DEFAULT"/>
++        <category android:name="android.intent.category.BROWSABLE"/>
++        <data android:scheme="acme"/>
++      </intent-filter>
++    </activity>
++  </application>
++</manifest>
+\ No newline at end of file
+diff --git a/android/app/src/main/java/com/anonymous/OtterlyFit_App/MainActivity.kt b/android/app/src/main/java/com/anonymous/OtterlyFit_App/MainActivity.kt
+new file mode 100644
+index 0000000..6664f47
+--- /dev/null
++++ b/android/app/src/main/java/com/anonymous/OtterlyFit_App/MainActivity.kt
+@@ -0,0 +1,65 @@
++package com.anonymous.OtterlyFit_App
++import expo.modules.splashscreen.SplashScreenManager
++
++import android.os.Build
++import android.os.Bundle
++
++import com.facebook.react.ReactActivity
++import com.facebook.react.ReactActivityDelegate
++import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
++import com.facebook.react.defaults.DefaultReactActivityDelegate
++
++import expo.modules.ReactActivityDelegateWrapper
++
++class MainActivity : ReactActivity() {
++  override fun onCreate(savedInstanceState: Bundle?) {
++    // Set the theme to AppTheme BEFORE onCreate to support
++    // coloring the background, status bar, and navigation bar.
++    // This is required for expo-splash-screen.
++    // setTheme(R.style.AppTheme);
++    // @generated begin expo-splashscreen - expo prebuild (DO NOT MODIFY) sync-f3ff59a738c56c9a6119210cb55f0b613eb8b6af
++    SplashScreenManager.registerOnActivity(this)
++    // @generated end expo-splashscreen
++    super.onCreate(null)
++  }
++
++  /**
++   * Returns the name of the main component registered from JavaScript. This is used to schedule
++   * rendering of the component.
++   */
++  override fun getMainComponentName(): String = "main"
++
++  /**
++   * Returns the instance of the [ReactActivityDelegate]. We use [DefaultReactActivityDelegate]
++   * which allows you to enable New Architecture with a single boolean flags [fabricEnabled]
++   */
++  override fun createReactActivityDelegate(): ReactActivityDelegate {
++    return ReactActivityDelegateWrapper(
++          this,
++          BuildConfig.IS_NEW_ARCHITECTURE_ENABLED,
++          object : DefaultReactActivityDelegate(
++              this,
++              mainComponentName,
++              fabricEnabled
++          ){})
++  }
++
++  /**
++    * Align the back button behavior with Android S
++    * where moving root activities to background instead of finishing activities.
++    * @see <a href="https://developer.android.com/reference/android/app/Activity#onBackPressed()">onBackPressed</a>
++    */
++  override fun invokeDefaultOnBackPressed() {
++      if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.R) {
++          if (!moveTaskToBack(false)) {
++              // For non-root activities, use the default implementation to finish them.
++              super.invokeDefaultOnBackPressed()
++          }
++          return
++      }
++
++      // Use the default back button implementation on Android S
++      // because it's doing more than [Activity.moveTaskToBack] in fact.
++      super.invokeDefaultOnBackPressed()
++  }
++}
+diff --git a/android/app/src/main/java/com/anonymous/OtterlyFit_App/MainApplication.kt b/android/app/src/main/java/com/anonymous/OtterlyFit_App/MainApplication.kt
+new file mode 100644
+index 0000000..c07afe1
+--- /dev/null
++++ b/android/app/src/main/java/com/anonymous/OtterlyFit_App/MainApplication.kt
+@@ -0,0 +1,57 @@
++package com.anonymous.OtterlyFit_App
++
++import android.app.Application
++import android.content.res.Configuration
++
++import com.facebook.react.PackageList
++import com.facebook.react.ReactApplication
++import com.facebook.react.ReactNativeHost
++import com.facebook.react.ReactPackage
++import com.facebook.react.ReactHost
++import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.load
++import com.facebook.react.defaults.DefaultReactNativeHost
++import com.facebook.react.soloader.OpenSourceMergedSoMapping
++import com.facebook.soloader.SoLoader
++
++import expo.modules.ApplicationLifecycleDispatcher
++import expo.modules.ReactNativeHostWrapper
++
++class MainApplication : Application(), ReactApplication {
++
++  override val reactNativeHost: ReactNativeHost = ReactNativeHostWrapper(
++        this,
++        object : DefaultReactNativeHost(this) {
++          override fun getPackages(): List<ReactPackage> {
++            val packages = PackageList(this).packages
++            // Packages that cannot be autolinked yet can be added manually here, for example:
++            // packages.add(MyReactNativePackage())
++            return packages
++          }
++
++          override fun getJSMainModuleName(): String = ".expo/.virtual-metro-entry"
++
++          override fun getUseDeveloperSupport(): Boolean = BuildConfig.DEBUG
++
++          override val isNewArchEnabled: Boolean = BuildConfig.IS_NEW_ARCHITECTURE_ENABLED
++          override val isHermesEnabled: Boolean = BuildConfig.IS_HERMES_ENABLED
++      }
++  )
++
++  override val reactHost: ReactHost
++    get() = ReactNativeHostWrapper.createReactHost(applicationContext, reactNativeHost)
++
++  override fun onCreate() {
++    super.onCreate()
++    SoLoader.init(this, OpenSourceMergedSoMapping)
++    if (BuildConfig.IS_NEW_ARCHITECTURE_ENABLED) {
++      // If you opted-in for the New Architecture, we load the native entry point for this app.
++      load()
++    }
++    ApplicationLifecycleDispatcher.onApplicationCreate(this)
++  }
++
++  override fun onConfigurationChanged(newConfig: Configuration) {
++    super.onConfigurationChanged(newConfig)
++    ApplicationLifecycleDispatcher.onConfigurationChanged(this, newConfig)
++  }
++}
+diff --git a/android/app/src/main/res/drawable/ic_launcher_background.xml b/android/app/src/main/res/drawable/ic_launcher_background.xml
+new file mode 100644
+index 0000000..883b2a0
+--- /dev/null
++++ b/android/app/src/main/res/drawable/ic_launcher_background.xml
+@@ -0,0 +1,6 @@
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++  <item android:drawable="@color/splashscreen_background"/>
++  <item>
++    <bitmap android:gravity="center" android:src="@drawable/splashscreen_logo"/>
++  </item>
++</layer-list>
+\ No newline at end of file
+diff --git a/android/app/src/main/res/drawable/rn_edit_text_material.xml b/android/app/src/main/res/drawable/rn_edit_text_material.xml
+new file mode 100644
+index 0000000..5c25e72
+--- /dev/null
++++ b/android/app/src/main/res/drawable/rn_edit_text_material.xml
+@@ -0,0 +1,37 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2014 The Android Open Source Project
++
++     Licensed under the Apache License, Version 2.0 (the "License");
++     you may not use this file except in compliance with the License.
++     You may obtain a copy of the License at
++
++          http://www.apache.org/licenses/LICENSE-2.0
++
++     Unless required by applicable law or agreed to in writing, software
++     distributed under the License is distributed on an "AS IS" BASIS,
++     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++     See the License for the specific language governing permissions and
++     limitations under the License.
++-->
++<inset xmlns:android="http://schemas.android.com/apk/res/android"
++       android:insetLeft="@dimen/abc_edit_text_inset_horizontal_material"
++       android:insetRight="@dimen/abc_edit_text_inset_horizontal_material"
++       android:insetTop="@dimen/abc_edit_text_inset_top_material"
++       android:insetBottom="@dimen/abc_edit_text_inset_bottom_material"
++       >
++
++    <selector>
++        <!--
++          This file is a copy of abc_edit_text_material (https://bit.ly/3k8fX7I).
++          The item below with state_pressed="false" and state_focused="false" causes a NullPointerException.
++          NullPointerException:tempt to invoke virtual method 'android.graphics.drawable.Drawable android.graphics.drawable.Drawable$ConstantState.newDrawable(android.content.res.Resources)'
++
++          <item android:state_pressed="false" android:state_focused="false" android:drawable="@drawable/abc_textfield_default_mtrl_alpha"/>
++
++          For more info, see https://bit.ly/3CdLStv (react-native/pull/29452) and https://bit.ly/3nxOMoR.
++        -->
++        <item android:state_enabled="false" android:drawable="@drawable/abc_textfield_default_mtrl_alpha"/>
++        <item android:drawable="@drawable/abc_textfield_activated_mtrl_alpha"/>
++    </selector>
++
++</inset>
+diff --git a/android/app/src/main/res/values-night/colors.xml b/android/app/src/main/res/values-night/colors.xml
+new file mode 100644
+index 0000000..3c05de5
+--- /dev/null
++++ b/android/app/src/main/res/values-night/colors.xml
+@@ -0,0 +1 @@
++<resources/>
+\ No newline at end of file
+diff --git a/android/app/src/main/res/values/colors.xml b/android/app/src/main/res/values/colors.xml
+new file mode 100644
+index 0000000..a890727
+--- /dev/null
++++ b/android/app/src/main/res/values/colors.xml
+@@ -0,0 +1,5 @@
++<resources>
++  <color name="splashscreen_background">#FFFFFF</color>
++  <color name="colorPrimary">#023c69</color>
++  <color name="colorPrimaryDark">#ffffff</color>
++</resources>
+\ No newline at end of file
+diff --git a/android/app/src/main/res/values/strings.xml b/android/app/src/main/res/values/strings.xml
+new file mode 100644
+index 0000000..a86bfe1
+--- /dev/null
++++ b/android/app/src/main/res/values/strings.xml
+@@ -0,0 +1,3 @@
++<resources>
++  <string name="app_name">OtterlyFit_App</string>
++</resources>
+\ No newline at end of file
+diff --git a/android/app/src/main/res/values/styles.xml b/android/app/src/main/res/values/styles.xml
+new file mode 100644
+index 0000000..819335c
+--- /dev/null
++++ b/android/app/src/main/res/values/styles.xml
+@@ -0,0 +1,13 @@
++<resources xmlns:tools="http://schemas.android.com/tools">
++  <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
++    <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
++    <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:targetApi="35">true</item>
++    <item name="colorPrimary">@color/colorPrimary</item>
++    <item name="android:statusBarColor">#ffffff</item>
++  </style>
++  <style name="Theme.App.SplashScreen" parent="Theme.SplashScreen">
++    <item name="windowSplashScreenBackground">@color/splashscreen_background</item>
++    <item name="windowSplashScreenAnimatedIcon">@drawable/splashscreen_logo</item>
++    <item name="postSplashScreenTheme">@style/AppTheme</item>
++  </style>
++</resources>
+\ No newline at end of file
+diff --git a/android/build.gradle b/android/build.gradle
+new file mode 100644
+index 0000000..fa7b11e
+--- /dev/null
++++ b/android/build.gradle
+@@ -0,0 +1,37 @@
++// Top-level build file where you can add configuration options common to all sub-projects/modules.
++
++buildscript {
++  repositories {
++    google()
++    mavenCentral()
++  }
++  dependencies {
++    classpath('com.android.tools.build:gradle')
++    classpath('com.facebook.react:react-native-gradle-plugin')
++    classpath('org.jetbrains.kotlin:kotlin-gradle-plugin')
++  }
++}
++
++def reactNativeAndroidDir = new File(
++  providers.exec {
++    workingDir(rootDir)
++    commandLine("node", "--print", "require.resolve('react-native/package.json')")
++  }.standardOutput.asText.get().trim(),
++  "../android"
++)
++
++allprojects {
++  repositories {
++    maven {
++      // All of React Native (JS, Obj-C sources, Android binaries) is installed from npm
++      url(reactNativeAndroidDir)
++    }
++
++    google()
++    mavenCentral()
++    maven { url 'https://www.jitpack.io' }
++  }
++}
++
++apply plugin: "expo-root-project"
++apply plugin: "com.facebook.react.rootproject"
+diff --git a/android/gradle.properties b/android/gradle.properties
+new file mode 100644
+index 0000000..9f8da22
+--- /dev/null
++++ b/android/gradle.properties
+@@ -0,0 +1,59 @@
++# Project-wide Gradle settings.
++
++# IDE (e.g. Android Studio) users:
++# Gradle settings configured through the IDE will override
++# any settings specified in this file.
++
++# For more details on how to configure your build environment visit
++# http://www.gradle.org/docs/current/userguide/build_environment.html
++
++# Specifies the JVM arguments used for the daemon process.
++# The setting is particularly useful for tweaking memory settings.
++# Default value: -Xmx512m -XX:MaxMetaspaceSize=256m
++org.gradle.jvmargs=-Xmx2048m -XX:MaxMetaspaceSize=512m
++
++# When configured, Gradle will run in incubating parallel mode.
++# This option should only be used with decoupled projects. More details, visit
++# http://www.gradle.org/docs/current/userguide/multi_project_builds.html#sec:decoupled_projects
++# org.gradle.parallel=true
++
++# AndroidX package structure to make it clearer which packages are bundled with the
++# Android operating system, and which are packaged with your app's APK
++# https://developer.android.com/topic/libraries/support-library/androidx-rn
++android.useAndroidX=true
++
++# Enable AAPT2 PNG crunching
++android.enablePngCrunchInReleaseBuilds=true
++
++# Use this property to specify which architecture you want to build.
++# You can also override it from the CLI using
++# ./gradlew <task> -PreactNativeArchitectures=x86_64
++reactNativeArchitectures=armeabi-v7a,arm64-v8a,x86,x86_64
++
++# Use this property to enable support to the new architecture.
++# This will allow you to use TurboModules and the Fabric render in
++# your application. You should enable this flag either if you want
++# to write custom TurboModules/Fabric components OR use libraries that
++# are providing them.
++newArchEnabled=true
++
++# Use this property to enable or disable the Hermes JS engine.
++# If set to false, you will be using JSC instead.
++hermesEnabled=true
++
++# Enable GIF support in React Native images (~200 B increase)
++expo.gif.enabled=true
++# Enable webp support in React Native images (~85 KB increase)
++expo.webp.enabled=true
++# Enable animated webp support (~3.4 MB increase)
++# Disabled by default because iOS doesn't support animated webp
++expo.webp.animated=false
++
++# Enable network inspector
++EX_DEV_CLIENT_NETWORK_INSPECTOR=true
++
++# Use legacy packaging to compress native libraries in the resulting APK.
++expo.useLegacyPackaging=false
++
++# Whether the app is configured to use edge-to-edge via the app config or react-native-edge-to-edge plugin
++expo.edgeToEdgeEnabled=false
+\ No newline at end of file
+diff --git a/android/gradle/wrapper/gradle-wrapper.properties b/android/gradle/wrapper/gradle-wrapper.properties
+new file mode 100644
+index 0000000..37f853b
+--- /dev/null
++++ b/android/gradle/wrapper/gradle-wrapper.properties
+@@ -0,0 +1,7 @@
++distributionBase=GRADLE_USER_HOME
++distributionPath=wrapper/dists
++distributionUrl=https\://services.gradle.org/distributions/gradle-8.13-bin.zip
++networkTimeout=10000
++validateDistributionUrl=true
++zipStoreBase=GRADLE_USER_HOME
++zipStorePath=wrapper/dists
+diff --git a/android/gradlew b/android/gradlew
+new file mode 100644
+index 0000000..f3b75f3
+--- /dev/null
++++ b/android/gradlew
+@@ -0,0 +1,251 @@
++#!/bin/sh
++
++#
++# Copyright © 2015-2021 the original authors.
++#
++# Licensed under the Apache License, Version 2.0 (the "License");
++# you may not use this file except in compliance with the License.
++# You may obtain a copy of the License at
++#
++#      https://www.apache.org/licenses/LICENSE-2.0
++#
++# Unless required by applicable law or agreed to in writing, software
++# distributed under the License is distributed on an "AS IS" BASIS,
++# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++# See the License for the specific language governing permissions and
++# limitations under the License.
++#
++# SPDX-License-Identifier: Apache-2.0
++#
++
++##############################################################################
++#
++#   Gradle start up script for POSIX generated by Gradle.
++#
++#   Important for running:
++#
++#   (1) You need a POSIX-compliant shell to run this script. If your /bin/sh is
++#       noncompliant, but you have some other compliant shell such as ksh or
++#       bash, then to run this script, type that shell name before the whole
++#       command line, like:
++#
++#           ksh Gradle
++#
++#       Busybox and similar reduced shells will NOT work, because this script
++#       requires all of these POSIX shell features:
++#         * functions;
++#         * expansions «$var», «${var}», «${var:-default}», «${var+SET}»,
++#           «${var#prefix}», «${var%suffix}», and «$( cmd )»;
++#         * compound commands having a testable exit status, especially «case»;
++#         * various built-in commands including «command», «set», and «ulimit».
++#
++#   Important for patching:
++#
++#   (2) This script targets any POSIX shell, so it avoids extensions provided
++#       by Bash, Ksh, etc; in particular arrays are avoided.
++#
++#       The "traditional" practice of packing multiple parameters into a
++#       space-separated string is a well documented source of bugs and security
++#       problems, so this is (mostly) avoided, by progressively accumulating
++#       options in "$@", and eventually passing that to Java.
++#
++#       Where the inherited environment variables (DEFAULT_JVM_OPTS, JAVA_OPTS,
++#       and GRADLE_OPTS) rely on word-splitting, this is performed explicitly;
++#       see the in-line comments for details.
++#
++#       There are tweaks for specific operating systems such as AIX, CygWin,
++#       Darwin, MinGW, and NonStop.
++#
++#   (3) This script is generated from the Groovy template
++#       https://github.com/gradle/gradle/blob/HEAD/platforms/jvm/plugins-application/src/main/resources/org/gradle/api/internal/plugins/unixStartScript.txt
++#       within the Gradle project.
++#
++#       You can find Gradle at https://github.com/gradle/gradle/.
++#
++##############################################################################
++
++# Attempt to set APP_HOME
++
++# Resolve links: $0 may be a link
++app_path=$0
++
++# Need this for daisy-chained symlinks.
++while
++    APP_HOME=${app_path%"${app_path##*/}"}  # leaves a trailing /; empty if no leading path
++    [ -h "$app_path" ]
++do
++    ls=$( ls -ld "$app_path" )
++    link=${ls#*' -> '}
++    case $link in             #(
++      /*)   app_path=$link ;; #(
++      *)    app_path=$APP_HOME$link ;;
++    esac
++done
++
++# This is normally unused
++# shellcheck disable=SC2034
++APP_BASE_NAME=${0##*/}
++# Discard cd standard output in case $CDPATH is set (https://github.com/gradle/gradle/issues/25036)
++APP_HOME=$( cd -P "${APP_HOME:-./}" > /dev/null && printf '%s\n' "$PWD" ) || exit
++
++# Use the maximum available, or set MAX_FD != -1 to use that value.
++MAX_FD=maximum
++
++warn () {
++    echo "$*"
++} >&2
++
++die () {
++    echo
++    echo "$*"
++    echo
++    exit 1
++} >&2
++
++# OS specific support (must be 'true' or 'false').
++cygwin=false
++msys=false
++darwin=false
++nonstop=false
++case "$( uname )" in                #(
++  CYGWIN* )         cygwin=true  ;; #(
++  Darwin* )         darwin=true  ;; #(
++  MSYS* | MINGW* )  msys=true    ;; #(
++  NONSTOP* )        nonstop=true ;;
++esac
++
++CLASSPATH=$APP_HOME/gradle/wrapper/gradle-wrapper.jar
++
++
++# Determine the Java command to use to start the JVM.
++if [ -n "$JAVA_HOME" ] ; then
++    if [ -x "$JAVA_HOME/jre/sh/java" ] ; then
++        # IBM's JDK on AIX uses strange locations for the executables
++        JAVACMD=$JAVA_HOME/jre/sh/java
++    else
++        JAVACMD=$JAVA_HOME/bin/java
++    fi
++    if [ ! -x "$JAVACMD" ] ; then
++        die "ERROR: JAVA_HOME is set to an invalid directory: $JAVA_HOME
++
++Please set the JAVA_HOME variable in your environment to match the
++location of your Java installation."
++    fi
++else
++    JAVACMD=java
++    if ! command -v java >/dev/null 2>&1
++    then
++        die "ERROR: JAVA_HOME is not set and no 'java' command could be found in your PATH.
++
++Please set the JAVA_HOME variable in your environment to match the
++location of your Java installation."
++    fi
++fi
++
++# Increase the maximum file descriptors if we can.
++if ! "$cygwin" && ! "$darwin" && ! "$nonstop" ; then
++    case $MAX_FD in #(
++      max*)
++        # In POSIX sh, ulimit -H is undefined. That's why the result is checked to see if it worked.
++        # shellcheck disable=SC2039,SC3045
++        MAX_FD=$( ulimit -H -n ) ||
++            warn "Could not query maximum file descriptor limit"
++    esac
++    case $MAX_FD in  #(
++      '' | soft) :;; #(
++      *)
++        # In POSIX sh, ulimit -n is undefined. That's why the result is checked to see if it worked.
++        # shellcheck disable=SC2039,SC3045
++        ulimit -n "$MAX_FD" ||
++            warn "Could not set maximum file descriptor limit to $MAX_FD"
++    esac
++fi
++
++# Collect all arguments for the java command, stacking in reverse order:
++#   * args from the command line
++#   * the main class name
++#   * -classpath
++#   * -D...appname settings
++#   * --module-path (only if needed)
++#   * DEFAULT_JVM_OPTS, JAVA_OPTS, and GRADLE_OPTS environment variables.
++
++# For Cygwin or MSYS, switch paths to Windows format before running java
++if "$cygwin" || "$msys" ; then
++    APP_HOME=$( cygpath --path --mixed "$APP_HOME" )
++    CLASSPATH=$( cygpath --path --mixed "$CLASSPATH" )
++
++    JAVACMD=$( cygpath --unix "$JAVACMD" )
++
++    # Now convert the arguments - kludge to limit ourselves to /bin/sh
++    for arg do
++        if
++            case $arg in                                #(
++              -*)   false ;;                            # don't mess with options #(
++              /?)  t=${arg#/} t=/${t%%/}              # looks like a POSIX filepath
++                    [ -e "$t" ] ;;                      #(
++              *)    false ;;
++            esac
++        then
++            arg=$( cygpath --path --ignore --mixed "$arg" )
++        fi
++        # Roll the args list around exactly as many times as the number of
++        # args, so each arg winds up back in the position where it started, but
++        # possibly modified.
++        #
++        # NB: a for loop captures its iteration list before it begins, so
++        # changing the positional parameters here affects neither the number of
++        # iterations, nor the values presented in arg.
++        shift                   # remove old arg
++        set -- "$@" "$arg"      # push replacement arg
++    done
++fi
++
++
++# Add default JVM options here. You can also use JAVA_OPTS and GRADLE_OPTS to pass JVM options to this script.
++DEFAULT_JVM_OPTS='"-Xmx64m" "-Xms64m"'
++
++# Collect all arguments for the java command:
++#   * DEFAULT_JVM_OPTS, JAVA_OPTS, JAVA_OPTS, and optsEnvironmentVar are not allowed to contain shell fragments,
++#     and any embedded shellness will be escaped.
++#   * For example: A user cannot expect ${Hostname} to be expanded, as it is an environment variable and will be
++#     treated as '${Hostname}' itself on the command line.
++
++set -- \
++        "-Dorg.gradle.appname=$APP_BASE_NAME" \
++        -classpath "$CLASSPATH" \
++        org.gradle.wrapper.GradleWrapperMain \
++        "$@"
++
++# Stop when "xargs" is not available.
++if ! command -v xargs >/dev/null 2>&1
++then
++    die "xargs is not available"
++fi
++
++# Use "xargs" to parse quoted args.
++#
++# With -n1 it outputs one arg per line, with the quotes and backslashes removed.
++#
++# In Bash we could simply go:
++#
++#   readarray ARGS < <( xargs -n1 <<<"$var" ) &&
++#   set -- "${ARGS[@]}" "$@"
++#
++# but POSIX shell has neither arrays nor command substitution, so instead we
++# post-process each arg (as a line of input to sed) to backslash-escape any
++# character that might be a shell metacharacter, then use eval to reverse
++# that process (while maintaining the separation between arguments), and wrap
++# the whole thing up as a single "set" statement.
++#
++# This will of course break if any of these variables contains a newline or
++# an unmatched quote.
++#
++
++eval "set -- $(
++        printf '%s\n' "$DEFAULT_JVM_OPTS $JAVA_OPTS $GRADLE_OPTS" |
++        xargs -n1 |
++        sed ' s~[^-[:alnum:]+,./:=@_]~\\&~g; ' |
++        tr '\n' ' '
++    )" '"$@"'
++
++exec "$JAVACMD" "$@"
+diff --git a/android/gradlew.bat b/android/gradlew.bat
+new file mode 100644
+index 0000000..9d21a21
+--- /dev/null
++++ b/android/gradlew.bat
+@@ -0,0 +1,94 @@
++@rem
++@rem Copyright 2015 the original author or authors.
++@rem
++@rem Licensed under the Apache License, Version 2.0 (the "License");
++@rem you may not use this file except in compliance with the License.
++@rem You may obtain a copy of the License at
++@rem
++@rem      https://www.apache.org/licenses/LICENSE-2.0
++@rem
++@rem Unless required by applicable law or agreed to in writing, software
++@rem distributed under the License is distributed on an "AS IS" BASIS,
++@rem WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++@rem See the License for the specific language governing permissions and
++@rem limitations under the License.
++@rem
++@rem SPDX-License-Identifier: Apache-2.0
++@rem
++
++@if "%DEBUG%"=="" @echo off
++@rem ##########################################################################
++@rem
++@rem  Gradle startup script for Windows
++@rem
++@rem ##########################################################################
++
++@rem Set local scope for the variables with windows NT shell
++if "%OS%"=="Windows_NT" setlocal
++
++set DIRNAME=%~dp0
++if "%DIRNAME%"=="" set DIRNAME=.
++@rem This is normally unused
++set APP_BASE_NAME=%~n0
++set APP_HOME=%DIRNAME%
++
++@rem Resolve any "." and ".." in APP_HOME to make it shorter.
++for %%i in ("%APP_HOME%") do set APP_HOME=%%~fi
++
++@rem Add default JVM options here. You can also use JAVA_OPTS and GRADLE_OPTS to pass JVM options to this script.
++set DEFAULT_JVM_OPTS="-Xmx64m" "-Xms64m"
++
++@rem Find java.exe
++if defined JAVA_HOME goto findJavaFromJavaHome
++
++set JAVA_EXE=java.exe
++%JAVA_EXE% -version >NUL 2>&1
++if %ERRORLEVEL% equ 0 goto execute
++
++echo. 1>&2
++echo ERROR: JAVA_HOME is not set and no 'java' command could be found in your PATH. 1>&2
++echo. 1>&2
++echo Please set the JAVA_HOME variable in your environment to match the 1>&2
++echo location of your Java installation. 1>&2
++
++goto fail
++
++:findJavaFromJavaHome
++set JAVA_HOME=%JAVA_HOME:"=%
++set JAVA_EXE=%JAVA_HOME%/bin/java.exe
++
++if exist "%JAVA_EXE%" goto execute
++
++echo. 1>&2
++echo ERROR: JAVA_HOME is set to an invalid directory: %JAVA_HOME% 1>&2
++echo. 1>&2
++echo Please set the JAVA_HOME variable in your environment to match the 1>&2
++echo location of your Java installation. 1>&2
++
++goto fail
++
++:execute
++@rem Setup the command line
++
++set CLASSPATH=%APP_HOME%\gradle\wrapper\gradle-wrapper.jar
++
++
++@rem Execute Gradle
++"%JAVA_EXE%" %DEFAULT_JVM_OPTS% %JAVA_OPTS% %GRADLE_OPTS% "-Dorg.gradle.appname=%APP_BASE_NAME%" -classpath "%CLASSPATH%" org.gradle.wrapper.GradleWrapperMain %*
++
++:end
++@rem End local scope for the variables with windows NT shell
++if %ERRORLEVEL% equ 0 goto mainEnd
++
++:fail
++rem Set variable GRADLE_EXIT_CONSOLE if you need the script return code instead of
++rem the cmd.exe /c return code!
++set EXIT_CODE=%ERRORLEVEL%
++if %EXIT_CODE% equ 0 set EXIT_CODE=1
++if not ""=="%GRADLE_EXIT_CONSOLE%" exit %EXIT_CODE%
++exit /b %EXIT_CODE%
++
++:mainEnd
++if "%OS%"=="Windows_NT" endlocal
++
++:omega
+diff --git a/android/settings.gradle b/android/settings.gradle
+new file mode 100644
+index 0000000..6c5099a
+--- /dev/null
++++ b/android/settings.gradle
+@@ -0,0 +1,39 @@
++pluginManagement {
++  def reactNativeGradlePlugin = new File(
++    providers.exec {
++      workingDir(rootDir)
++      commandLine("node", "--print", "require.resolve('@react-native/gradle-plugin/package.json', { paths: [require.resolve('react-native/package.json')] })")
++    }.standardOutput.asText.get().trim()
++  ).getParentFile().absolutePath
++  includeBuild(reactNativeGradlePlugin)
++  
++  def expoPluginsPath = new File(
++    providers.exec {
++      workingDir(rootDir)
++      commandLine("node", "--print", "require.resolve('expo-modules-autolinking/package.json', { paths: [require.resolve('expo/package.json')] })")
++    }.standardOutput.asText.get().trim(),
++    "../android/expo-gradle-plugin"
++  ).absolutePath
++  includeBuild(expoPluginsPath)
++}
++
++plugins {
++  id("com.facebook.react.settings")
++  id("expo-autolinking-settings")
++}
++
++extensions.configure(com.facebook.react.ReactSettingsExtension) { ex ->
++  if (System.getenv('EXPO_USE_COMMUNITY_AUTOLINKING') == '1') {
++    ex.autolinkLibrariesFromCommand()
++  } else {
++    ex.autolinkLibrariesFromCommand(expoAutolinking.rnConfigCommand)
++  }
++}
++expoAutolinking.useExpoModules()
++
++rootProject.name = 'OtterlyFit_App'
++
++expoAutolinking.useExpoVersionCatalog()
++
++include ':app'
++includeBuild(expoAutolinking.reactNativeGradlePlugin)
+diff --git a/app.json b/app.json
+index d1ae8a6..4502a91 100644
+--- a/app.json
++++ b/app.json
+@@ -1,18 +1,40 @@
+ {
+-  "scheme": "acme",
+-  "userInterfaceStyle": "automatic",
+-  "orientation": "default",
+-  "web": {
+-    "output": "static"
+-  },
+-  "plugins": [
+-    [
+-      "expo-router",
+-      {
++  "expo": {
++    "scheme": "acme",
++    "userInterfaceStyle": "automatic",
++    "orientation": "default",
++    "web": {
++      "output": "static"
++    },
++    "plugins": [
++      [
++        "expo-router",
++        {
++          "origin": "https://n"
++        }
++      ],
++      "expo-web-browser"
++    ],
++    "ios": {
++      "infoPlist": {
++        "NSHealthShareUsageDescription": "Necesitamos leer tus datos de pasos para mostrar tu actividad física en la aplicación.",
++        "NSHealthUpdateUsageDescription": "Necesitamos acceso para registrar tus datos de actividad física.",
++        "ITSAppUsesNonExemptEncryption": false
++      },
++      "bundleIdentifier": "com.otterlyfit.app"
++    },
++    "name": "OtterlyFit_App",
++    "slug": "OtterlyFit_App",
++    "android": {
++      "package": "com.anonymous.OtterlyFit_App"
++    },
++    "extra": {
++      "router": {
+         "origin": "https://n"
++      },
++      "eas": {
++        "projectId": "1a69b3cb-1a94-4c7c-9254-4b64ea5b2b00"
+       }
+-    ]
+-  ],
+-  "name": "OtterlyFit_App",
+-  "slug": "OtterlyFit_App"
++    }
++  }
+ }
+diff --git a/babel.config.js b/babel.config.js
+index f3c649b..3935737 100644
+--- a/babel.config.js
++++ b/babel.config.js
+@@ -5,5 +5,6 @@ module.exports = function (api) {
+       ["babel-preset-expo", { jsxImportSource: "nativewind" }],
+       "nativewind/babel",
+     ],
++    plugins: ["module:react-native-dotenv"],
+   };
+ };
+diff --git a/eas.json b/eas.json
+new file mode 100644
+index 0000000..4993517
+--- /dev/null
++++ b/eas.json
+@@ -0,0 +1,21 @@
++{
++  "cli": {
++    "version": ">= 16.18.1",
++    "appVersionSource": "remote"
++  },
++  "build": {
++    "development": {
++      "developmentClient": true,
++      "distribution": "internal"
++    },
++    "preview": {
++      "distribution": "internal"
++    },
++    "production": {
++      "autoIncrement": true
++    }
++  },
++  "submit": {
++    "production": {}
++  }
++}
+diff --git a/package-lock.json b/package-lock.json
+index fe47534..a3a1a61 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -10,18 +10,25 @@
+       "dependencies": {
+         "@expo/vector-icons": "^15.0.0",
+         "expo": "^53.0.22",
++        "expo-auth-session": "~6.2.1",
+         "expo-constants": "~17.1.4",
++        "expo-dev-client": "~5.2.4",
+         "expo-font": "^13.3.2",
+         "expo-linear-gradient": "^14.1.5",
+         "expo-linking": "~7.1.4",
+         "expo-router": "^5.1.5",
+         "expo-splash-screen": "~0.30.10",
+         "expo-status-bar": "~2.2.3",
++        "expo-web-browser": "~14.2.0",
++        "firebase": "^12.2.1",
+         "nativewind": "^4.0.1",
+         "react": "19.0.0",
+         "react-dom": "19.0.0",
+         "react-native": "^0.79.5",
+         "react-native-bouncy-checkbox": "^4.1.2",
++        "react-native-calendars": "^1.1313.0",
++        "react-native-dotenv": "^3.4.11",
++        "react-native-health": "^1.19.0",
+         "react-native-reanimated": "~3.17.4",
+         "react-native-safe-area-context": "^5.4.0",
+         "react-native-screens": "^4.11.1",
+@@ -31,6 +38,7 @@
+       "devDependencies": {
+         "@babel/core": "^7.20.0",
+         "@types/react": "~19.0.10",
++        "@types/react-native-calendars": "^1.1264.7",
+         "typescript": "~5.8.3"
+       }
+     },
+@@ -2014,12 +2022,651 @@
+         "@babel/highlight": "^7.10.4"
+       }
+     },
++    "node_modules/@firebase/ai": {
++      "version": "2.2.1",
++      "resolved": "https://registry.npmjs.org/@firebase/ai/-/ai-2.2.1.tgz",
++      "integrity": "sha512-0VWlkGB18oDhwMqsgxpt/usMsyjnH3a7hTvQPcAbk7VhFg0QZMDX60mQKfLTFKrB5VwmlaIdVsSZznsTY2S0wA==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/app-check-interop-types": "0.3.3",
++        "@firebase/component": "0.7.0",
++        "@firebase/logger": "0.5.0",
++        "@firebase/util": "1.13.0",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      },
++      "peerDependencies": {
++        "@firebase/app": "0.x",
++        "@firebase/app-types": "0.x"
++      }
++    },
++    "node_modules/@firebase/analytics": {
++      "version": "0.10.18",
++      "resolved": "https://registry.npmjs.org/@firebase/analytics/-/analytics-0.10.18.tgz",
++      "integrity": "sha512-iN7IgLvM06iFk8BeFoWqvVpRFW3Z70f+Qe2PfCJ7vPIgLPjHXDE774DhCT5Y2/ZU/ZbXPDPD60x/XPWEoZLNdg==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/component": "0.7.0",
++        "@firebase/installations": "0.6.19",
++        "@firebase/logger": "0.5.0",
++        "@firebase/util": "1.13.0",
++        "tslib": "^2.1.0"
++      },
++      "peerDependencies": {
++        "@firebase/app": "0.x"
++      }
++    },
++    "node_modules/@firebase/analytics-compat": {
++      "version": "0.2.24",
++      "resolved": "https://registry.npmjs.org/@firebase/analytics-compat/-/analytics-compat-0.2.24.tgz",
++      "integrity": "sha512-jE+kJnPG86XSqGQGhXXYt1tpTbCTED8OQJ/PQ90SEw14CuxRxx/H+lFbWA1rlFtFSsTCptAJtgyRBwr/f00vsw==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/analytics": "0.10.18",
++        "@firebase/analytics-types": "0.8.3",
++        "@firebase/component": "0.7.0",
++        "@firebase/util": "1.13.0",
++        "tslib": "^2.1.0"
++      },
++      "peerDependencies": {
++        "@firebase/app-compat": "0.x"
++      }
++    },
++    "node_modules/@firebase/analytics-types": {
++      "version": "0.8.3",
++      "resolved": "https://registry.npmjs.org/@firebase/analytics-types/-/analytics-types-0.8.3.tgz",
++      "integrity": "sha512-VrIp/d8iq2g501qO46uGz3hjbDb8xzYMrbu8Tp0ovzIzrvJZ2fvmj649gTjge/b7cCCcjT0H37g1gVtlNhnkbg==",
++      "license": "Apache-2.0"
++    },
++    "node_modules/@firebase/app": {
++      "version": "0.14.2",
++      "resolved": "https://registry.npmjs.org/@firebase/app/-/app-0.14.2.tgz",
++      "integrity": "sha512-Ecx2ig/JLC9ayIQwZHqm41Tzlf4c1WUuFhFUZB1y+JIJqDRE579x7Uil7tKT8MwDpOPwrK5ZtpxdSsrfy/LF8Q==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/component": "0.7.0",
++        "@firebase/logger": "0.5.0",
++        "@firebase/util": "1.13.0",
++        "idb": "7.1.1",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      }
++    },
++    "node_modules/@firebase/app-check": {
++      "version": "0.11.0",
++      "resolved": "https://registry.npmjs.org/@firebase/app-check/-/app-check-0.11.0.tgz",
++      "integrity": "sha512-XAvALQayUMBJo58U/rxW02IhsesaxxfWVmVkauZvGEz3vOAjMEQnzFlyblqkc2iAaO82uJ2ZVyZv9XzPfxjJ6w==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/component": "0.7.0",
++        "@firebase/logger": "0.5.0",
++        "@firebase/util": "1.13.0",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      },
++      "peerDependencies": {
++        "@firebase/app": "0.x"
++      }
++    },
++    "node_modules/@firebase/app-check-compat": {
++      "version": "0.4.0",
++      "resolved": "https://registry.npmjs.org/@firebase/app-check-compat/-/app-check-compat-0.4.0.tgz",
++      "integrity": "sha512-UfK2Q8RJNjYM/8MFORltZRG9lJj11k0nW84rrffiKvcJxLf1jf6IEjCIkCamykHE73C6BwqhVfhIBs69GXQV0g==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/app-check": "0.11.0",
++        "@firebase/app-check-types": "0.5.3",
++        "@firebase/component": "0.7.0",
++        "@firebase/logger": "0.5.0",
++        "@firebase/util": "1.13.0",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      },
++      "peerDependencies": {
++        "@firebase/app-compat": "0.x"
++      }
++    },
++    "node_modules/@firebase/app-check-interop-types": {
++      "version": "0.3.3",
++      "resolved": "https://registry.npmjs.org/@firebase/app-check-interop-types/-/app-check-interop-types-0.3.3.tgz",
++      "integrity": "sha512-gAlxfPLT2j8bTI/qfe3ahl2I2YcBQ8cFIBdhAQA4I2f3TndcO+22YizyGYuttLHPQEpWkhmpFW60VCFEPg4g5A==",
++      "license": "Apache-2.0"
++    },
++    "node_modules/@firebase/app-check-types": {
++      "version": "0.5.3",
++      "resolved": "https://registry.npmjs.org/@firebase/app-check-types/-/app-check-types-0.5.3.tgz",
++      "integrity": "sha512-hyl5rKSj0QmwPdsAxrI5x1otDlByQ7bvNvVt8G/XPO2CSwE++rmSVf3VEhaeOR4J8ZFaF0Z0NDSmLejPweZ3ng==",
++      "license": "Apache-2.0"
++    },
++    "node_modules/@firebase/app-compat": {
++      "version": "0.5.2",
++      "resolved": "https://registry.npmjs.org/@firebase/app-compat/-/app-compat-0.5.2.tgz",
++      "integrity": "sha512-cn+U27GDaBS/irsbvrfnPZdcCzeZPRGKieSlyb7vV6LSOL6mdECnB86PgYjYGxSNg8+U48L/NeevTV1odU+mOQ==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/app": "0.14.2",
++        "@firebase/component": "0.7.0",
++        "@firebase/logger": "0.5.0",
++        "@firebase/util": "1.13.0",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      }
++    },
++    "node_modules/@firebase/app-types": {
++      "version": "0.9.3",
++      "resolved": "https://registry.npmjs.org/@firebase/app-types/-/app-types-0.9.3.tgz",
++      "integrity": "sha512-kRVpIl4vVGJ4baogMDINbyrIOtOxqhkZQg4jTq3l8Lw6WSk0xfpEYzezFu+Kl4ve4fbPl79dvwRtaFqAC/ucCw==",
++      "license": "Apache-2.0"
++    },
++    "node_modules/@firebase/auth": {
++      "version": "1.11.0",
++      "resolved": "https://registry.npmjs.org/@firebase/auth/-/auth-1.11.0.tgz",
++      "integrity": "sha512-5j7+ua93X+IRcJ1oMDTClTo85l7Xe40WSkoJ+shzPrX7OISlVWLdE1mKC57PSD+/LfAbdhJmvKixINBw2ESK6w==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/component": "0.7.0",
++        "@firebase/logger": "0.5.0",
++        "@firebase/util": "1.13.0",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      },
++      "peerDependencies": {
++        "@firebase/app": "0.x",
++        "@react-native-async-storage/async-storage": "^1.18.1"
++      },
++      "peerDependenciesMeta": {
++        "@react-native-async-storage/async-storage": {
++          "optional": true
++        }
++      }
++    },
++    "node_modules/@firebase/auth-compat": {
++      "version": "0.6.0",
++      "resolved": "https://registry.npmjs.org/@firebase/auth-compat/-/auth-compat-0.6.0.tgz",
++      "integrity": "sha512-J0lGSxXlG/lYVi45wbpPhcWiWUMXevY4fvLZsN1GHh+po7TZVng+figdHBVhFheaiipU8HZyc7ljw1jNojM2nw==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/auth": "1.11.0",
++        "@firebase/auth-types": "0.13.0",
++        "@firebase/component": "0.7.0",
++        "@firebase/util": "1.13.0",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      },
++      "peerDependencies": {
++        "@firebase/app-compat": "0.x"
++      }
++    },
++    "node_modules/@firebase/auth-interop-types": {
++      "version": "0.2.4",
++      "resolved": "https://registry.npmjs.org/@firebase/auth-interop-types/-/auth-interop-types-0.2.4.tgz",
++      "integrity": "sha512-JPgcXKCuO+CWqGDnigBtvo09HeBs5u/Ktc2GaFj2m01hLarbxthLNm7Fk8iOP1aqAtXV+fnnGj7U28xmk7IwVA==",
++      "license": "Apache-2.0"
++    },
++    "node_modules/@firebase/auth-types": {
++      "version": "0.13.0",
++      "resolved": "https://registry.npmjs.org/@firebase/auth-types/-/auth-types-0.13.0.tgz",
++      "integrity": "sha512-S/PuIjni0AQRLF+l9ck0YpsMOdE8GO2KU6ubmBB7P+7TJUCQDa3R1dlgYm9UzGbbePMZsp0xzB93f2b/CgxMOg==",
++      "license": "Apache-2.0",
++      "peerDependencies": {
++        "@firebase/app-types": "0.x",
++        "@firebase/util": "1.x"
++      }
++    },
++    "node_modules/@firebase/component": {
++      "version": "0.7.0",
++      "resolved": "https://registry.npmjs.org/@firebase/component/-/component-0.7.0.tgz",
++      "integrity": "sha512-wR9En2A+WESUHexjmRHkqtaVH94WLNKt6rmeqZhSLBybg4Wyf0Umk04SZsS6sBq4102ZsDBFwoqMqJYj2IoDSg==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/util": "1.13.0",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      }
++    },
++    "node_modules/@firebase/data-connect": {
++      "version": "0.3.11",
++      "resolved": "https://registry.npmjs.org/@firebase/data-connect/-/data-connect-0.3.11.tgz",
++      "integrity": "sha512-G258eLzAD6im9Bsw+Qm1Z+P4x0PGNQ45yeUuuqe5M9B1rn0RJvvsQCRHXgE52Z+n9+WX1OJd/crcuunvOGc7Vw==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/auth-interop-types": "0.2.4",
++        "@firebase/component": "0.7.0",
++        "@firebase/logger": "0.5.0",
++        "@firebase/util": "1.13.0",
++        "tslib": "^2.1.0"
++      },
++      "peerDependencies": {
++        "@firebase/app": "0.x"
++      }
++    },
++    "node_modules/@firebase/database": {
++      "version": "1.1.0",
++      "resolved": "https://registry.npmjs.org/@firebase/database/-/database-1.1.0.tgz",
++      "integrity": "sha512-gM6MJFae3pTyNLoc9VcJNuaUDej0ctdjn3cVtILo3D5lpp0dmUHHLFN/pUKe7ImyeB1KAvRlEYxvIHNF04Filg==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/app-check-interop-types": "0.3.3",
++        "@firebase/auth-interop-types": "0.2.4",
++        "@firebase/component": "0.7.0",
++        "@firebase/logger": "0.5.0",
++        "@firebase/util": "1.13.0",
++        "faye-websocket": "0.11.4",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      }
++    },
++    "node_modules/@firebase/database-compat": {
++      "version": "2.1.0",
++      "resolved": "https://registry.npmjs.org/@firebase/database-compat/-/database-compat-2.1.0.tgz",
++      "integrity": "sha512-8nYc43RqxScsePVd1qe1xxvWNf0OBnbwHxmXJ7MHSuuTVYFO3eLyLW3PiCKJ9fHnmIz4p4LbieXwz+qtr9PZDg==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/component": "0.7.0",
++        "@firebase/database": "1.1.0",
++        "@firebase/database-types": "1.0.16",
++        "@firebase/logger": "0.5.0",
++        "@firebase/util": "1.13.0",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      }
++    },
++    "node_modules/@firebase/database-types": {
++      "version": "1.0.16",
++      "resolved": "https://registry.npmjs.org/@firebase/database-types/-/database-types-1.0.16.tgz",
++      "integrity": "sha512-xkQLQfU5De7+SPhEGAXFBnDryUWhhlFXelEg2YeZOQMCdoe7dL64DDAd77SQsR+6uoXIZY5MB4y/inCs4GTfcw==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/app-types": "0.9.3",
++        "@firebase/util": "1.13.0"
++      }
++    },
++    "node_modules/@firebase/firestore": {
++      "version": "4.9.1",
++      "resolved": "https://registry.npmjs.org/@firebase/firestore/-/firestore-4.9.1.tgz",
++      "integrity": "sha512-PYVUTkhC9y8pydrqC3O1Oc4AMfkGSWdmuH9xgPJjiEbpUIUPQ4J8wJhyuash+o2u+axmyNRFP8ULNUKb+WzBzQ==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/component": "0.7.0",
++        "@firebase/logger": "0.5.0",
++        "@firebase/util": "1.13.0",
++        "@firebase/webchannel-wrapper": "1.0.4",
++        "@grpc/grpc-js": "~1.9.0",
++        "@grpc/proto-loader": "^0.7.8",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      },
++      "peerDependencies": {
++        "@firebase/app": "0.x"
++      }
++    },
++    "node_modules/@firebase/firestore-compat": {
++      "version": "0.4.1",
++      "resolved": "https://registry.npmjs.org/@firebase/firestore-compat/-/firestore-compat-0.4.1.tgz",
++      "integrity": "sha512-BjalPTDh/K0vmR/M/DE148dpIqbcfvtFVTietbUDWDWYIl9YH0TTVp/EwXRbZwswPxyjx4GdHW61GB2AYVz1SQ==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/component": "0.7.0",
++        "@firebase/firestore": "4.9.1",
++        "@firebase/firestore-types": "3.0.3",
++        "@firebase/util": "1.13.0",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      },
++      "peerDependencies": {
++        "@firebase/app-compat": "0.x"
++      }
++    },
++    "node_modules/@firebase/firestore-types": {
++      "version": "3.0.3",
++      "resolved": "https://registry.npmjs.org/@firebase/firestore-types/-/firestore-types-3.0.3.tgz",
++      "integrity": "sha512-hD2jGdiWRxB/eZWF89xcK9gF8wvENDJkzpVFb4aGkzfEaKxVRD1kjz1t1Wj8VZEp2LCB53Yx1zD8mrhQu87R6Q==",
++      "license": "Apache-2.0",
++      "peerDependencies": {
++        "@firebase/app-types": "0.x",
++        "@firebase/util": "1.x"
++      }
++    },
++    "node_modules/@firebase/functions": {
++      "version": "0.13.1",
++      "resolved": "https://registry.npmjs.org/@firebase/functions/-/functions-0.13.1.tgz",
++      "integrity": "sha512-sUeWSb0rw5T+6wuV2o9XNmh9yHxjFI9zVGFnjFi+n7drTEWpl7ZTz1nROgGrSu472r+LAaj+2YaSicD4R8wfbw==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/app-check-interop-types": "0.3.3",
++        "@firebase/auth-interop-types": "0.2.4",
++        "@firebase/component": "0.7.0",
++        "@firebase/messaging-interop-types": "0.2.3",
++        "@firebase/util": "1.13.0",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      },
++      "peerDependencies": {
++        "@firebase/app": "0.x"
++      }
++    },
++    "node_modules/@firebase/functions-compat": {
++      "version": "0.4.1",
++      "resolved": "https://registry.npmjs.org/@firebase/functions-compat/-/functions-compat-0.4.1.tgz",
++      "integrity": "sha512-AxxUBXKuPrWaVNQ8o1cG1GaCAtXT8a0eaTDfqgS5VsRYLAR0ALcfqDLwo/QyijZj1w8Qf8n3Qrfy/+Im245hOQ==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/component": "0.7.0",
++        "@firebase/functions": "0.13.1",
++        "@firebase/functions-types": "0.6.3",
++        "@firebase/util": "1.13.0",
++        "tslib": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      },
++      "peerDependencies": {
++        "@firebase/app-compat": "0.x"
++      }
++    },
++    "node_modules/@firebase/functions-types": {
++      "version": "0.6.3",
++      "resolved": "https://registry.npmjs.org/@firebase/functions-types/-/functions-types-0.6.3.tgz",
++      "integrity": "sha512-EZoDKQLUHFKNx6VLipQwrSMh01A1SaL3Wg6Hpi//x6/fJ6Ee4hrAeswK99I5Ht8roiniKHw4iO0B1Oxj5I4plg==",
++      "license": "Apache-2.0"
++    },
++    "node_modules/@firebase/installations": {
++      "version": "0.6.19",
++      "resolved": "https://registry.npmjs.org/@firebase/installations/-/installations-0.6.19.tgz",
++      "integrity": "sha512-nGDmiwKLI1lerhwfwSHvMR9RZuIH5/8E3kgUWnVRqqL7kGVSktjLTWEMva7oh5yxQ3zXfIlIwJwMcaM5bK5j8Q==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@firebase/component": "0.7.0",
++        "@firebase/util": "1.13.0",
++        "idb": "7.1.1",
++        "tslib": "^2.1.0"
++      },
++      "peerDependencies": {
++        "@firebase/app": "0.x"
++      }
++    },
++    "node_module

@@ -11,7 +11,9 @@
       {
         "origin": "https://n"
       }
-    ]
+    ],
+    "expo-font",
+    "expo-web-browser"
   ],
   "name": "OtterlyFit_App",
   "slug": "OtterlyFit_App"
